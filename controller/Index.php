@@ -217,6 +217,16 @@ class Index extends Controller
                 : '无法写入 ' . $configFile,
         ];
 
+        // 双源节点目录：首次写 LoginConfig 等会 mkdir；目录已存在但不可写时要提前失败
+        $nodesDir = defined('CONFIG_PATH') ? CONFIG_PATH : (ROOT_PATH . DS . 'config');
+        $nodesOk = $this->ensureWritableDir($nodesDir);
+        $items[] = [
+            'name' => '配置目录可写',
+            'required' => true,
+            'pass' => $nodesOk,
+            'detail' => $nodesOk ? $nodesDir : '无法创建/写入 ' . $nodesDir,
+        ];
+
         foreach ($writable as $rel) {
             if (!is_string($rel) || $rel === '') {
                 continue;
